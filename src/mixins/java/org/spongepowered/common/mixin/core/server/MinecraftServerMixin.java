@@ -546,6 +546,8 @@ public abstract class MinecraftServerMixin implements SpongeServer, MinecraftSer
 
     @Override
     public void bridge$reloadServerRegistries(final RegistryHolder holder) {
+        // The services live as long as the server, but are looked up through the resource manager while loading
+        ((ResourceManagerBridge) holder).bridge$services(this.impl$serviceProvider);
         ((SpongeRegistryHolder) holder).setRootMinecraftRegistry(this.shadow$registryAccess());
         Launch.instance().lifecycle().beginEstablishServerRegistries(holder);
     }
