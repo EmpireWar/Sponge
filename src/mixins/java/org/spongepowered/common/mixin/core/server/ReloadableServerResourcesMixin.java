@@ -35,18 +35,24 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentInitializers;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.tags.TagLoader;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.item.Items;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.spongepowered.api.Sponge;
 import org.spongepowered.api.registry.RegistryHolder;
 import org.spongepowered.api.registry.RegistryRoots;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.common.accessor.core.MappedRegistryAccessor;
 import org.spongepowered.common.bridge.server.ReloadableServerResourcesBridge;
 import org.spongepowered.common.command.manager.SpongeCommandManager;
@@ -86,6 +92,22 @@ public abstract class ReloadableServerResourcesMixin implements ReloadableServer
         } finally {
             SpongeCommandManager.loadingRegistries(null);
         }
+    }
+
+    // On the first load items have no components until the reloadable registries are done, but plugins
+    // need them earlier than that to register advancements and recipes. They are bound again afterwards.
+    @Inject(method = "loadResources", at = @At("HEAD"))
+    private static void impl$bindItemComponentsForPlugins(
+        final ResourceManager $$0, final LayeredRegistryAccess<RegistryLayer> $$1, final List<Registry.PendingTags<?>> $$2,
+        final FeatureFlagSet $$3, final Commands.CommandSelection $$4, final PermissionSet $$5,
+        final Executor $$6, final Executor $$7, final CallbackInfoReturnable<CompletableFuture<ReloadableServerResources>> cir
+    ) {
+        if (Items.AIR.builtInRegistryHolder().areComponentsBound()) {
+            return;
+        }
+        final HolderLookup.Provider lookup = HolderLookup.Provider.create(
+            TagLoader.buildUpdatedLookups($$1.getAccessForLoading(RegistryLayer.RELOADABLE), $$2).stream());
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(lookup).forEach(DataComponentInitializers.PendingComponents::apply);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

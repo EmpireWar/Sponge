@@ -25,8 +25,6 @@
 package org.spongepowered.common.registry;
 
 import net.minecraft.world.flag.FeatureFlagSet;
-import org.spongepowered.api.advancement.Advancement;
-import org.spongepowered.api.item.recipe.Recipe;
 import org.spongepowered.api.registry.RegistryTypes;
 import org.spongepowered.api.service.economy.Currency;
 import org.spongepowered.common.registry.loader.CommandRegistryLoader;
@@ -101,12 +99,5 @@ public final class SpongeRegistries {
             CommandRegistryLoader.clientCompletionKey(), RegistryTypes.WORLD_ARCHETYPE_TYPE);
 
         holder.createFrozenRegistry(RegistryTypes.FLAT_GENERATOR_CONFIG, SpongeRegistryLoader::flatGeneratorConfig, RegistryTypes.WORLD_ARCHETYPE_TYPE);
-
-        SpongeRegistries.registerDynamicServerRegistries(holder);
-    }
-
-    private static void registerDynamicServerRegistries(final SpongeRegistryHolder holder) {
-        holder.createRegistry(RegistryTypes.ADVANCEMENT, (RegistryLoader<Advancement>) null, true);
-        holder.createRegistry(RegistryTypes.RECIPE, (RegistryLoader<Recipe<?>>) null, true);
     }
 }

@@ -27,10 +27,12 @@ package org.spongepowered.common.registry;
 import org.spongepowered.api.ResourceKey;
 import org.spongepowered.api.registry.DefaultedRegistryType;
 import org.spongepowered.api.registry.RegistryHolder;
+import org.spongepowered.api.registry.RegistryRoots;
 import org.spongepowered.api.registry.RegistryType;
 import org.spongepowered.common.SpongeCommon;
 
 import java.util.Objects;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.function.Supplier;
 
@@ -90,11 +92,17 @@ public class SpongeRegistryType<T> implements RegistryType<T> {
 
     public static final class FactoryImpl implements Factory {
 
+        private static final Set<ResourceKey> MINECRAFT_REGISTRIES = Set.of(ResourceKey.sponge("advancement"), ResourceKey.sponge("recipe"));
+
         @Override
         public <T> RegistryType<T> create(final ResourceKey root, final ResourceKey location) {
             Objects.requireNonNull(root, "root");
             Objects.requireNonNull(location, "location");
 
+            // Advancements and recipes are Minecraft datapack registries now, the API still declares them in the Sponge root
+            if (root.equals(RegistryRoots.SPONGE) && FactoryImpl.MINECRAFT_REGISTRIES.contains(location)) {
+                return new SpongeRegistryType<T>(RegistryRoots.MINECRAFT, ResourceKey.minecraft(location.value()));
+            }
             return new SpongeRegistryType<T>(root, location);
         }
     }

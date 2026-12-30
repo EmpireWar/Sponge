@@ -47,7 +47,6 @@ import org.spongepowered.api.event.SpongeEventFactory;
 import org.spongepowered.api.registry.RegistryHolder;
 import org.spongepowered.api.registry.RegistryRoots;
 import org.spongepowered.api.registry.RegistryType;
-import org.spongepowered.api.registry.RegistryTypes;
 import org.spongepowered.common.applaunch.plugin.PluginPlatform;
 import org.spongepowered.common.bridge.core.WritableRegistryBridge;
 import org.spongepowered.common.bridge.server.packs.resources.ResourceManagerBridge;
@@ -225,8 +224,7 @@ public final class SpongeLifecycle implements Lifecycle {
 
         ((SpongeRegistryHolder) server).registryHolder().freezeSpongeRootRegistry();
 
-        this.processServerRegistries(server, server.streamRegistries(RegistryRoots.SPONGE)
-            .filter(r -> !r.type().equals(RegistryTypes.ADVANCEMENT) && !r.type().equals(RegistryTypes.RECIPE)));
+        this.processServerRegistries(server, server.streamRegistries(RegistryRoots.SPONGE));
     }
 
     @Override
